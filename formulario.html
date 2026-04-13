@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Registro Seguro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        .error-msg { color: #dc3545; font-size: 0.85em; margin-top: 4px; min-height: 1.2em; }
+        .is-invalid { border-color: #dc3545 !important; }
+    </style>
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 bg-white p-4 rounded shadow">
+            <h2 class="mb-4 text-center">Formulario de Registro</h2>
+            <form id="registroForm" novalidate>
+                
+
+                <div class="mb-3">
+                    <label class="form-label">Primer Nombre</label>
+                    <input type="text" id="nombre" class="form-control" placeholder=" Primer Nombre">
+                    <div id="err-nombre" class="error-msg"></div>
+                </div>
+
+                 <div class="mb-3">
+                    <label class="form-label">Segundo Nombre</label>
+                    <input type="text" id="nombre" class="form-control" placeholder="Segundo Nombre">
+                    <div id="err-nombre2" class="error-msg"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Primer Apellido</label>
+                    <input type="text" id="nombre" class="form-control" placeholder="Primer Apellido">
+                    <div id="err-apellido1" class="error-msg"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Segundo Apellido</label>
+                    <input type="text" id="nombre" class="form-control" placeholder="Segundo Apellido">
+                    <div id="err-apellido2" class="error-msg"></div>
+                </div>
+
+                
+                <div class="mb-3">
+                    <label class="form-label">Correo Electrónico</label>
+                    <input type="email" id="email" class="form-control" placeholder="ejemplo@correo.com">
+                    <div id="err-email" class="error-msg"></div>
+                </div>
+
+                
+                <div class="mb-3">
+                    <label class="form-label">Contraseña</label>
+                    <input type="password" id="pass" class="form-control">
+                    <div id="err-pass" class="error-msg"></div>
+                </div>
+
+                
+                <div class="mb-3">
+                    <label class="form-label">Confirmar Contraseña</label>
+                    <input type="password" id="passConfirm" class="form-control">
+                    <div id="err-passConfirm" class="error-msg"></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Registrar</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+const form = document.getElementById('registroForm');
+
+const validarFormulario = () => {
+    let esValido = true;
+    
+    
+    document.querySelectorAll('.error-msg').forEach(el => el.innerText = '');
+    document.querySelectorAll('.form-control').forEach(el => el.classList.remove('is-invalid'));
+
+    
+    const nombre = document.getElementById('nombre');
+    const regexNombre = /^[a-zA-ZÀ-ÿ\s]{1,40}$/;
+    if (!nombre.value.trim()) {
+        mostrarError('nombre', 'El nombre no puede estar vacío.');
+        esValido = false;
+    } else if (!regexNombre.test(nombre.value)) {
+        mostrarError('nombre', 'El nombre no debe contener números ni caracteres especiales.');
+        esValido = false;
+    }
+
+    
+    const email = document.getElementById('email');
+    const regexEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email.value.trim()) {
+        mostrarError('email', 'El correo es obligatorio.');
+        esValido = false;
+    } else if (!regexEmail.test(email.value)) {
+        mostrarError('email', 'Formato de correo inválido.');
+        esValido = false;
+    }
+
+    
+    const pass = document.getElementById('pass');
+    // Regex: Mín 8 caracteres, 1 Mayús, 1 Min, 1 Núm, 1 Especial
+    const regexPass = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+    
+    if (!pass.value) {
+        mostrarError('pass', 'La contraseña es obligatoria.');
+        esValido = false;
+    } else if (!regexPass.test(pass.value)) {
+        mostrarError('pass', 'Mínimo 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial.');
+        esValido = false;
+    }
+
+    
+    const passConfirm = document.getElementById('passConfirm');
+    if (passConfirm.value !== pass.value) {
+        mostrarError('passConfirm', 'Las contraseñas no coinciden.');
+        esValido = false;
+    } else if (!passConfirm.value) {
+        mostrarError('passConfirm', 'Debe confirmar su contraseña.');
+        esValido = false;
+    }
+
+    return esValido;
+};
+
+const mostrarError = (id, mensaje) => {
+    const input = document.getElementById(id);
+    const errorDiv = document.getElementById(`err-${id}`);
+    input.classList.add('is-invalid');
+    errorDiv.innerText = mensaje;
+};
+
+form.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    if (validarFormulario()) {
+      
+        Swal.fire({
+            title: '¿Estás seguro?',
+            text: "Se enviarán tus datos de registro",
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Sí, enviar',
+            cancelButtonText: 'Revisar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                Swal.fire('¡Éxito!', 'Tu registro se ha completado correctamente.', 'success');
+                form.reset(); // Limpiar form tras éxito
+            }
+        });
+    } else {
+
+        Swal.fire({
+            icon: 'error',
+            title: 'Campos incorrectos',
+            text: 'Por favor, revisa los errores marcados en rojo.',
+        });
+    }
+});
+</script>
+
+</body>
+</html>
